@@ -5,7 +5,7 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-    "negmas>=0.15.2",
+    "negmas>=0.17.0",
     "negmas-llm>=0.4.2",
     "hani>=0.3.0",
     "typer>=0.15.0",

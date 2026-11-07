@@ -618,7 +618,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "hani", specifier = ">=0.3.0" },
-    { name = "negmas", specifier = ">=0.15.2" },
+    { name = "negmas", specifier = ">=0.17.0" },
     { name = "negmas-llm", specifier = ">=0.4.2" },
     { name = "typer", specifier = ">=0.15.0" },
 ]
@@ -1151,7 +1151,7 @@ wheels = [
 
 [[package]]
 name = "negmas"
-version = "0.15.4"
+version = "0.17.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "attrs" },
@@ -1167,6 +1167,7 @@ dependencies = [
     { name = "networkx" },
     { name = "numpy" },
     { name = "pandas" },
+    { name = "pebble" },
     { name = "pillow" },
     { name = "plotly" },
     { name = "psutil" },
@@ -1182,9 +1183,9 @@ dependencies = [
     { name = "typer" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/81/0b/1d715d7e8477cc7878aba5a1c0bf98d895d401905dd054baab754c2651f8/negmas-0.15.4.tar.gz", hash = "sha256:a38982c637e905bdcd84da02923177a460c37f2c57e09523665c4ba3b87c407a", size = 785331, upload-time = "2026-03-17T03:33:49.227Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c8/80/0afd5e783a7233076bc426f962a9730218b43c96a8081b80f2ff1d158ac4/negmas-0.17.0.tar.gz", hash = "sha256:2e0142546352bdc3eb8b7123475179865a5f21e6ab7a9b5b0f1509c2afca773a", size = 1056141, upload-time = "2026-11-07T18:24:28.852Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/9e/17/67bb9256a09c04e248c3d960ccd7f21dc56da744eabfaa10fc3c032fda04/negmas-0.15.4-py3-none-any.whl", hash = "sha256:ddfc01fd9f5409b65002a0fc96c9c76ca5e151c4f5b397a4bf66b387c3ae64cb", size = 858436, upload-time = "2026-03-17T03:33:47.216Z" },
+    { url = "https://files.pythonhosted.org/packages/4e/0e/7eee2006b9284d3a14588a859006a24fe93547c6abe899358fbd41340d6d/negmas-0.17.0-py3-none-any.whl", hash = "sha256:ab78e4d65d483e634971ba4c83b8c4159c31fbbfb87c7454dff4dee9bb946e51", size = 1169593, upload-time = "2026-11-07T18:24:26.983Z" },
 ]
 
 [[package]]
@@ -1360,6 +1361,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/2c/64/30f7fa7fd5ba7337ba6e746fbf7a963800229430c663ab82b09821d9a8c3/param-2.3.3.tar.gz", hash = "sha256:43c24345d287d4abda15eac65b5b15d55f178a393421f0bfca02a77dd6c0d1dd", size = 202196, upload-time = "2026-03-31T16:09:47.982Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ea/2b/4bc14b04ae260e68c4db7d1e5d2fdda214fb4381236fc8e2d720ed14e2d9/param-2.3.3-py3-none-any.whl", hash = "sha256:ae25afbc372c1a5e4ee72935cc76ff77b1db1c4eb092bc46715c906ef3cc2e69", size = 139996, upload-time = "2026-03-31T16:09:45.845Z" },
+]
+
+[[package]]
+name = "pebble"
+version = "5.2.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/a1/05/8b55d257b54bc0841db1dac5e28e495adc19b4227d73089ce95fc24bf37b/pebble-5.2.3.tar.gz", hash = "sha256:6fce8cc8cbf367588406f66e4b62ec36e22594a6c720bff1d08cc2e565a66af3", size = 42668, upload-time = "2026-10-04T22:29:04.063Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/4c/a2/ab7713b3b90f240500259fd2b90a284259ed332a03de4813cb5e1efe1758/pebble-5.2.3-py3-none-any.whl", hash = "sha256:9f25c2b8bf4716b51f78b74fea4d58b26c4dfd03160e8223b99f1e3424b3914a", size = 36956, upload-time = "2026-10-04T22:29:02.663Z" },
 ]
 
 [[package]]
@@ -1894,11 +1904,11 @@ wheels = [
 
 [[package]]
 name = "setuptools"
-version = "82.0.1"
+version = "84.2.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/4f/db/cfac1baf10650ab4d1c111714410d2fbb77ac5a616db26775db562c8fab2/setuptools-82.0.1.tar.gz", hash = "sha256:7d872682c5d01cfde07da7bccc7b65469d3dca203318515ada1de5eda35efbf9", size = 1152316, upload-time = "2026-03-09T12:47:17.221Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/70/b3/c19426f783614d625699a4b247faf628ea9ab1db228674491767b417f9e1/setuptools-84.2.1.tar.gz", hash = "sha256:3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc", size = 1230289, upload-time = "2026-10-20T19:01:37.742Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/9d/76/f789f7a86709c6b087c5a2f52f911838cad707cc613162401badc665acfe/setuptools-82.0.1-py3-none-any.whl", hash = "sha256:a59e362652f08dcd477c78bb6e7bd9d80a7995bc73ce773050228a348ce2e5bb", size = 1006223, upload-time = "2026-03-09T12:47:15.026Z" },
+    { url = "https://files.pythonhosted.org/packages/ef/55/6dc6d6bb953bdfc52519a0059592c52b6e3b8ad51cf8256dffceb55b0610/setuptools-84.2.1-py3-none-any.whl", hash = "sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2", size = 876263, upload-time = "2026-10-20T19:01:35.678Z" },
 ]
 
 [[package]]
