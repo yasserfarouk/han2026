@@ -16,9 +16,9 @@ from negmas.sao import SAOMechanism
 from negmas.tournaments.neg.simple import cartesian_tournament
 from negmas_llm.tags import get_available_tags, get_tag_documentation
 from negmas_llm.common import DEFAULT_MODELS
-from hani.scenarios.trade import make_trade_scenario
-from hani.scenarios.island import make_island_scenario
-from hani.scenarios.grocery import make_grocery_scenario
+from hani2.scenarios.trade import make_trade_scenario
+from hani2.scenarios.island import make_island_scenario
+from hani2.scenarios.grocery import make_grocery_scenario
 from rich import print
 from rich.console import Console
 from rich.markdown import Markdown
@@ -29,8 +29,8 @@ from typing import Annotated
 app = typer.Typer(help="ANL2026 CLI application")
 DEFAULT_OLLAMA_MODEL = DEFAULT_MODELS["ollama"]
 
-# HANI scenario makers for generating domain-specific scenarios
-HANI_SCENARIO_MAKERS = {
+# HANI2 scenario makers for generating domain-specific scenarios
+SCENARIO_MAKERS = {
     "trade": make_trade_scenario,
     "island": make_island_scenario,
     "grocery": make_grocery_scenario,
@@ -232,16 +232,16 @@ def run(
     if scenario_type or generate:
         if scenario_type:
             scenario_type_lower = scenario_type.lower()
-            if scenario_type_lower not in HANI_SCENARIO_MAKERS:
+            if scenario_type_lower not in SCENARIO_MAKERS:
                 print(
                     f"[red]Unknown scenario type: {scenario_type}. "
-                    f"Available types: {', '.join(HANI_SCENARIO_MAKERS.keys())}[/red]"
+                    f"Available types: {', '.join(SCENARIO_MAKERS.keys())}[/red]"
                 )
                 raise typer.Exit(1)
         else:
             # Randomly select a scenario type
-            scenario_type_lower = random.choice(list(HANI_SCENARIO_MAKERS.keys()))
-        maker = HANI_SCENARIO_MAKERS[scenario_type_lower]
+            scenario_type_lower = random.choice(list(SCENARIO_MAKERS.keys()))
+        maker = SCENARIO_MAKERS[scenario_type_lower]
         s = maker(index=random.randint(0, 9999))
         print(f"[blue]Generated {scenario_type_lower} scenario[/blue]")
     elif scenario is None:
@@ -436,10 +436,16 @@ def run(
 
 @app.command()
 def gui(
-    agents: Annotated[
+    opponents: Annotated[
         str,
         typer.Option(
-            help=f"Agent class to use in GUI. Defaults to file:{MY_NEGOTIATOR}.",
+            "--opponents",
+            "--agents",
+            "-o",
+            help=(
+                f"Opponent agent(s) the human negotiates against, comma separated "
+                f"(any HANI2 agent spec). Defaults to file:{MY_NEGOTIATOR}."
+            ),
             rich_help_panel="Agent",
         ),
     ] = f"file:{MY_NEGOTIATOR}",
@@ -447,104 +453,141 @@ def gui(
         bool,
         typer.Option(
             "--verbose/--no-verbose",
-            help="Enable verbose output for negotiators (if supported).",
+            help="Ask negotiators to print what they do (if supported).",
             rich_help_panel="Agent",
         ),
     ] = True,
-    use_dev: Annotated[
-        bool,
+    scenario_set: Annotated[
+        str,
         typer.Option(
-            "--use-dev",
-            help="Use 'hani --dev' instead of 'hani-guest' (recommended if you get errors).",
-            rich_help_panel="Mode",
+            "--scenario-set",
+            help="HANI2 scenario set to negotiate in (HAN2026 = Trade, Island, Grocery).",
+            rich_help_panel="Agent",
         ),
-    ] = False,
+    ] = "HAN2026",
     port: Annotated[
         int,
         typer.Option(
+            "--port",
+            "-p",
             help="Port to run the server on.",
             rich_help_panel="Server",
         ),
-    ] = 5008,
-    address: Annotated[
+    ] = 5006,
+    host: Annotated[
         str,
         typer.Option(
-            help="Address to bind the server to.",
+            "--host",
+            "--address",
+            help="Interface to bind the server to (0.0.0.0 accepts remote connections).",
             rich_help_panel="Server",
         ),
-    ] = "localhost",
-    show: Annotated[
+    ] = "127.0.0.1",
+    browser: Annotated[
         bool,
         typer.Option(
+            "--browser/--no-browser",
             "--show/--no-show",
-            help="Automatically open the app in a browser.",
+            help="Open the playground in a browser once the server answers.",
             rich_help_panel="Server",
         ),
     ] = True,
-    autoreload: Annotated[
+    page: Annotated[
+        str,
+        typer.Option(
+            help="Page to open in the browser: play (no login), app or admin.",
+            rich_help_panel="Server",
+        ),
+    ] = "play",
+    dev: Annotated[
         bool,
         typer.Option(
+            "--dev/--no-dev",
             "--autoreload/--no-autoreload",
-            help="Automatically reload the server when source files change.",
+            help="Auto-reload the server when Python files change.",
             rich_help_panel="Server",
         ),
     ] = False,
+    home: Annotated[
+        Path | None,
+        typer.Option(
+            help="HANI2 home folder (settings, results). Defaults to HANI2_HOME or ~/negmas/hani2.",
+            rich_help_panel="Server",
+        ),
+    ] = None,
 ):
-    """Launch the HAN GUI with specified agent in guest/dev mode (no authentication)."""
+    """Negotiate against your agent in the HANI2 web interface (playground, no login)."""
+    import os
 
-    # Build the command with all options
-    if use_dev:
-        cmd = ["hani", "--dev", "--agents", agents]
-        print(f"[blue]Launching HANI in dev mode with agent: {agents}[/blue]")
-    else:
-        cmd = ["hani-guest", "--agents", agents]
-        print(f"[blue]Launching HANI Guest GUI with agent: {agents}[/blue]")
+    here = Path(__file__).parent.resolve()
 
-    # Add verbose flag
-    if verbose:
-        cmd.append("--verbose")
+    def resolve(spec: str) -> str:
+        # file: specs are relative to the server's working directory; fall back to the template folder
+        if not spec.startswith("file:"):
+            return spec
+        path, _, cls = spec[5:].rpartition(".")
+        if not path or Path(path).is_absolute() or Path(f"{path}.py").exists():
+            return spec
+        if (here / f"{path}.py").exists():
+            return f"file:{(here / path).as_posix()}.{cls}"
+        return spec
 
-    # Add panel serve options (passed through to panel serve)
-    cmd.extend(["--port", str(port)])
-    cmd.extend(["--address", address])
+    opponents = ",".join(resolve(s.strip()) for s in opponents.split(",") if s.strip())
+    cmd = [
+        sys.executable,
+        "-m",
+        "hani2.cli",
+        "--opponents",
+        opponents,
+        "--no-assistant",
+        "--scenario-set",
+        scenario_set,
+        "--port",
+        str(port),
+        "--host",
+        host,
+        "--page",
+        page,
+        "--browser" if browser else "--no-browser",
+        "--verbose" if verbose else "--no-verbose",
+    ]
+    if dev:
+        cmd.append("--dev")
 
-    if show:
-        cmd.append("--show")
-        print("[dim]Opening in your browser...[/dim]")
+    env = dict(os.environ)
+    # make the template's own modules (mynegotiator, examples, ...) importable by HANI2
+    env["PYTHONPATH"] = os.pathsep.join(
+        [p for p in (os.getcwd(), str(here), env.get("PYTHONPATH", "")) if p]
+    )
+    if home is not None:
+        env["HANI2_HOME"] = str(home.expanduser().resolve())
 
-    if autoreload:
-        cmd.append("--autoreload")
-
-    print(f"[dim]Server: http://{address}:{port}[/dim]\n")
+    shown = "localhost" if host in ("127.0.0.1", "0.0.0.0") else host
+    print(f"[blue]Launching HANI2 with opponent: {opponents}[/blue]")
+    print(f"[dim]Playground: http://{shown}:{port}/play  (Ctrl+C to stop)[/dim]\n")
 
     try:
-        result = subprocess.run(
-            cmd,
-            check=True,
-            capture_output=False,
-        )
-        print("\n[green]HANI GUI closed successfully[/green]")
+        subprocess.run(cmd, check=True, env=env)
+        print("\n[green]HANI2 closed successfully[/green]")
+    except KeyboardInterrupt:
+        print("\n[green]HANI2 stopped[/green]")
     except subprocess.CalledProcessError:
-        print("\n[red]Error running HANI.[/red]")
-        if not use_dev:
-            print(
-                "[yellow]Tip: Try using --use-dev flag if you get 'empty sequence' errors:[/yellow]"
-            )
-            print(f"  [green]han2026 gui --use-dev --agents {agents}[/green]")
-        else:
-            print(
-                f"[yellow]Try running directly: [/yellow][green]hani --dev --agents {agents}[/green]"
-            )
+        print("\n[red]Error running HANI2.[/red]")
+        print("[yellow]Try running it directly to see the full error:[/yellow]")
+        print(
+            f"  [green]hani2 --opponents {opponents} --no-assistant --port {port}[/green]"
+        )
+        print(
+            "[yellow]Docs: https://autoneg.github.io/hani2/getting-started/cli/[/yellow]"
+        )
         raise typer.Exit(1)
     except FileNotFoundError:
-        print(f"[red]Error: '{cmd[0]}' command not found.[/red]")
+        print("[red]Error: could not start HANI2.[/red]")
         print("\n[yellow]Installation:[/yellow]")
+        print("  [green]uv sync[/green]  (installs hani2 with the template)")
+        print("  or [green]uv pip install hani2[/green] / [green]pip install hani2[/green]")
         print(
-            "  [green]uv pip install 'hani @ git+https://github.com/autoneg/hani.git@main'[/green]"
-        )
-        print("\n[yellow]Alternative:[/yellow]")
-        print(
-            f"  Use the main hani command: [green]hani --dev --agents {agents}[/green]"
+            "  development version: [green]uv pip install 'hani2 @ git+https://github.com/autoneg/hani2.git@main'[/green]"
         )
         raise typer.Exit(1)
 
@@ -661,21 +704,21 @@ def tournament(
     if generate > 0:
         if scenario_type:
             scenario_type_lower = scenario_type.lower()
-            if scenario_type_lower not in HANI_SCENARIO_MAKERS:
+            if scenario_type_lower not in SCENARIO_MAKERS:
                 print(
                     f"[red]Unknown scenario type: {scenario_type}. "
-                    f"Available types: {', '.join(HANI_SCENARIO_MAKERS.keys())}[/red]"
+                    f"Available types: {', '.join(SCENARIO_MAKERS.keys())}[/red]"
                 )
                 raise typer.Exit(1)
-            maker = HANI_SCENARIO_MAKERS[scenario_type_lower]
+            maker = SCENARIO_MAKERS[scenario_type_lower]
             generated = [maker(index=i) for i in range(generate)]
             print(f"[blue]Generated {generate} {scenario_type_lower} scenarios[/blue]")
         else:
             # Generate scenarios with randomly selected types
             generated = []
             for i in range(generate):
-                scenario_type_lower = random.choice(list(HANI_SCENARIO_MAKERS.keys()))
-                maker = HANI_SCENARIO_MAKERS[scenario_type_lower]
+                scenario_type_lower = random.choice(list(SCENARIO_MAKERS.keys()))
+                maker = SCENARIO_MAKERS[scenario_type_lower]
                 generated.append(maker(index=i))
             print(f"[blue]Generated {generate} scenarios (mixed types)[/blue]")
         scenarios.extend(generated)

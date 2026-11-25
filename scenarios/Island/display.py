@@ -1,6 +1,6 @@
 from negmas import Outcome, Scenario
 
-from hani.common import DefaultOutcomeDisplay
+from hani2.display import DefaultOutcomeDisplay
 
 
 class IslandOutcomeDisplay(DefaultOutcomeDisplay):
