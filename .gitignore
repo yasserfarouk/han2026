@@ -190,3 +190,6 @@ coding_agents/
 # Genius bridge generated files
 /etc/templates/
 /log/
+
+# site distributables (han.zip, template.pdf)
+dist_site/

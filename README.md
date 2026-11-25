@@ -7,9 +7,9 @@ The participants are challenged to build a negotiation strategy that uses the al
 offers protocol (AOP) augmented with text input/output to effectively negotiate with human
 subjects. Strategies should be compatible with standard AOP but may use multi-modal
 communication to influence or inform the human negotiator. For more information check the
-[CFP](https://anac.cs.brown.edu/files/han/y2026/2026cfp.pdf) and the [Tutorial](https://anac.cs.brown.edu/files/han/y2026/template2026.pdf).
+[CFP](https://anac.cs.brown.edu/files/han/y2026/2026cfp.pdf) and the [Tutorial](https://anac.cs.brown.edu/files/han/hani2/template.pdf).
 
-The [Official HAN 2026 Template](https://anac.cs.brown.edu/files/han/y2026/han.zip)  contains multiple examples of agent implementations for the HAN 2026 competition built with [NegMAS](https://github.com/yasserfarouk/negmas) and [NegMAS-LLM](https://github.com/autoneg/negmas-llm). You can test your agent using the [HANI](https://github.com/autoneg/hani) interface.
+The [Official HAN 2026 Template](https://anac.cs.brown.edu/files/han/hani2/han.zip)  contains multiple examples of agent implementations for the HAN 2026 competition built with [NegMAS](https://github.com/yasserfarouk/negmas) and [NegMAS-LLM](https://github.com/autoneg/negmas-llm). You can test your agent against human negotiators using the [HANI2](https://autoneg.github.io/hani2/) web interface.
 
 
 ## Quick Start
@@ -23,7 +23,7 @@ The [Official HAN 2026 Template](https://anac.cs.brown.edu/files/han/y2026/han.z
 6. **Submit:** Zip and upload to the competition site ([details](#submission))
 
 > [!NOTE]
-> We **HIGHLY recommend** that you follow the whole process from installation to submission once you download [the skeleton](https://anac.cs.brown.edu/files/han/y2026/han.zip) submitting the sample negotiator as your own submission to understand the whole process and save a lot of time later. The whole process should take no more than *5min* to try. If you face any issues in the submission you can email us [here](mailto:y.mohammad@nec.com)
+> We **HIGHLY recommend** that you follow the whole process from installation to submission once you download [the skeleton](https://anac.cs.brown.edu/files/han/hani2/han.zip) submitting the sample negotiator as your own submission to understand the whole process and save a lot of time later. The whole process should take no more than *5min* to try. If you face any issues in the submission you can email us [here](mailto:y.mohammad@nec.com)
 
 
 ## Table of Contents
@@ -49,7 +49,7 @@ The [Official HAN 2026 Template](https://anac.cs.brown.edu/files/han/y2026/han.z
 - [6. Usage from the command line](#6-usage-from-the-command-line)
   - [Running a single negotiation](#running-a-single-negotiation)
   - [Running a tournament](#running-a-tournament)
-  - [Testing with Human Negotiators (HANI GUI)](#testing-with-human-negotiators-hani-gui)
+  - [Testing with Human Negotiators (HANI2)](#testing-with-human-negotiators-hani2)
   - [Viewing Development and Submission Info](#viewing-development-and-submission-info)
   - [Viewing Available Prompt Tags](#viewing-available-prompt-tags)
 - [7. Development Workflows](#7-development-workflows)
@@ -58,7 +58,7 @@ The [Official HAN 2026 Template](https://anac.cs.brown.edu/files/han/y2026/han.z
   - [PyCharm / Other IDEs](#pycharm--other-ides)
 - [8. Submission](#8-submission)
 - [9. Troubleshooting](#9-troubleshooting)
-  - [HANI GUI Issues](#hani-gui-issues)
+  - [HANI2 GUI Issues](#hani2-gui-issues)
   - [Manual Ollama Installation](#manual-ollama-installation)
 
 ## Project Structure
@@ -86,7 +86,7 @@ Before you begin, register for the competition and download the skeleton:
 
 1. **Register** for the HAN 2026 competition at [https://anac.cs.brown.edu/register](https://anac.cs.brown.edu/register)
 
-2. **Download** the skeleton from [https://anac.cs.brown.edu/files/han/y2026/han.zip](https://anac.cs.brown.edu/files/han/y2026/han.zip)
+2. **Download** the skeleton from [https://anac.cs.brown.edu/files/han/hani2/han.zip](https://anac.cs.brown.edu/files/han/hani2/han.zip)
 
 3. **Extract** the downloaded zip file to your preferred location
 
@@ -706,138 +706,136 @@ han2026 tournament \
 #   --competitor examples.boa.BOANeg
 ```
 
-### Testing with Human Negotiators (HANI GUI)
+### Testing with Human Negotiators (HANI2)
 
-The HANI (Human-Agent Negotiation Interface) allows you to test your agent in real human-agent negotiations through an interactive GUI. This is valuable for:
+[HANI2](https://autoneg.github.io/hani2/) is the web interface we use for human-agent negotiation studies, including the HAN 2026 league. Use it to negotiate against your own agent as a human before you submit. This is valuable for:
 
-- **Understanding agent behavior:** See how your agent communicates and negotiates in real-time
+- **Understanding agent behavior:** See how your agent communicates and negotiates in real time
 - **Identifying issues:** Spot problems with decision-making or message generation
-- **Evaluating user experience:** Test if your agent's messages are clear and persuasive
-- **Practice:** Experience negotiating against your own agent to find weaknesses
+- **Evaluating user experience:** Test whether your agent's messages are clear and persuasive
+- **Practice:** Negotiate against your own agent to find its weaknesses
 
-![HANI GUI Interface](images/hani-gui.png)
+HANI2 is installed with the template (`uv sync` installs the `hani2` package from PyPI). Its documentation is at <https://autoneg.github.io/hani2/>.
+
+![A HANI2 negotiation against the template agent (MyNegotiator) in the Groceries Distribution scenario](images/hani2-gui.png)
 
 #### Quick Start
 
-To launch the GUI with your agent in guest mode (no authentication required):
+To negotiate against your agent:
 
 ```bash
 han2026 gui
 ```
 
-This will start the HANI interface in guest/playground mode with your default agent (`mynegotiator.MyNegotiator`). The GUI will open in your browser automatically at `http://localhost:5008`. You can then negotiate against your agent as a human player.
+This starts a HANI2 server with your default agent (`file:mynegotiator.MyNegotiator`) as the **opponent** and opens the HANI2 playground (`http://localhost:5006/play`, no login needed) in your browser. Press **Start negotiation** and negotiate against your agent as the human player. Stop the server with `Ctrl+C`.
 
-#### GUI Components
+The command runs HANI2 the way the league does: no Assistant, and the `HAN2026` scenario set (Trade, Island and Grocery). Your agent sees a new scenario of one of these types in every negotiation.
 
-The HANI interface is divided into several panels:
+> [!NOTE]
+> `MyNegotiator` is an LLM agent. HANI2 gives every LLM opponent the model in its own settings (`qwen3:4b-instruct` on the local Ollama server by default), so run `ollama pull qwen3:4b-instruct` first (see [Setting up Ollama](#setting-up-ollama-for-llm-agents)), or change the model in the admin console under **Language model** (see [Language models](https://autoneg.github.io/hani2/guide/llms/)). The non-LLM examples (`examples/nollm*.py`) need no model.
 
-**Left Panel - Scenario Information:**
+Useful options (see `han2026 gui --help`):
 
-- **Scenario Info tab:** Displays the scenario name (e.g., "Groceries Distribution") and description explaining what you're negotiating about
-- **Negotiation Issues:** Lists all issues being negotiated with their value ranges (e.g., apple: 0-4, banana: 0-4, orange: 0-4)
-- **Preferences tab:** View your utility function and preferences
-- **User Results tab:** See your negotiation history and performance
+| Option | Default | Description |
+| --- | --- | --- |
+| `--opponents`, `--agents`, `-o` | `file:mynegotiator.MyNegotiator` | The agent(s) you negotiate against, comma separated. |
+| `--port`, `-p` | `5006` | Port of the HANI2 server. |
+| `--host` | `127.0.0.1` | Interface to bind; `0.0.0.0` lets other machines (e.g. a colleague) join. |
+| `--browser` / `--no-browser` | `--browser` | Open the browser once the server answers. |
+| `--page` | `play` | Page to open: `play` (no login), `app` (log in) or `admin` (admin console). |
+| `--scenario-set` | `HAN2026` | The HANI2 [scenario set](https://autoneg.github.io/hani2/guide/scenario-sets/) to negotiate in. |
+| `--dev` | off | Restart the server when Python files change. |
+| `--home` | `~/negmas/hani2` | HANI2's folder for settings and results (sets `HANI2_HOME`). |
+| `--verbose` / `--no-verbose` | `--verbose` | Ask negotiators to print what they do in the terminal. |
 
-**Left Panel - Visualization (bottom):**
+#### The HANI2 Interface
 
-- **Value Histogram:** Bar chart comparing offers from agent (AI) vs human (You) across different values
-- **Utility Plot:** Track utility values over the negotiation
-- **Outcome Plot:** Visualize the outcome space
-- **Trace:** View the full negotiation trace
-- **Progress bar:** Shows current step (e.g., "Step 3 of 100") and remaining time (e.g., "2m41s remaining")
+The screenshot above shows the default **full** view (see [The interface](https://autoneg.github.io/hani2/guide/interface/)):
 
-**Center Panel - Chat and Offers:**
+**Header:** the scenario title, your role ("You are the human") and the negotiation number; the timer with the time left and "Round n of N"; notifications, the layout menu (full, simple or focus view), your display settings, the theme and the account menu.
 
-- **Message history:** Shows the conversation between you and the agent, with utility percentages displayed next to each offer
-- **Agent messages:** Displayed with a robot icon, showing both the text message and the formal offer (e.g., "You get nothing.")
-- **Your messages:** Displayed with a human icon on the right side
-- **Utility indicators:** Green percentages show how good each offer is for the respective party (e.g., "100.0%", "7.8%")
+**Left column (tool panes):**
 
-**Right Panel - Offer Controls:**
+- **Upper pane:** **Preferences** (your issue weights, the value of each option of an issue, and your value on disagreement, i.e. what you get without an agreement) and **Scenario Info** (the story, the issues and hints for your role).
+- **Lower pane:** **Value Histogram** (how often each value was offered, by you and by your opponent), **Utility Plot** (the utility of the offers over time), **Outcome Plot** (the offers in the outcome space) and **Trace** (a table of every offer).
 
-- **Issue dropdowns:** Select values for each issue in your offer (apple, banana, orange, watermelon, etc.)
-- **Extract Outcome button:** Parse an outcome from text using AI
-- **Generate Text button:** Generate a message to accompany your offer
-- **Your Utility display:** Shows what utility you'll get if your current offer is accepted
-- **Send offer button:** Submit your offer to the agent
-- **Offer helpers (top right):**
-  - **Random:** Generate a random offer
-  - **LLM:** Use an LLM to suggest an offer
-  - **Inverter:** Invert the current offer values
+**History thread (top right):** the conversation. Your opponent's offers are on the left (robot icon), yours on the right. Each bubble shows the round, the share of time that has passed, the message, the offer and a gauge of its worth to you. The dark tick on the gauge marks your value on disagreement; the bar turns red when an offer is worth less than that.
+
+**Action dock (bottom middle):** the **offer on the table** with its worth to you, and the **Accept**, **Counter-offer** and **End** buttons (each shows what you would get). **Counter-offer** opens the editor: one field per issue, a gauge of what you get if your opponent accepts, an optional message to your opponent and **Send offer**.
+
+**Side pane (bottom right):** the **Utility-based Selector** lists every outcome whose utility for you is in a chosen range; **Set Offer** copies the selected one into the counter-offer editor.
+
+Each pane has a help button (`?`), an enlarge button and a menu, and its tools can be switched on or off. See [Tools](https://autoneg.github.io/hani2/guide/tools/) for all the tools.
 
 #### Testing Different Agents
 
-To test a specific agent (including example agents):
+To test a specific agent (including the example agents):
 
 ```bash
 # Test your main negotiator (default)
-han2026 gui --agents file:mynegotiator.MyNegotiator
+han2026 gui --opponents file:mynegotiator.MyNegotiator
 
 # Test your renamed agent
-han2026 gui --agents file:awesome.AwesomeNegotiator
+han2026 gui --opponents file:awesome.AwesomeNegotiator
 
-# Test example agents using file: prefix for local files
-han2026 gui --agents file:examples/nollm_adapter.TemplateBasedAdapterNegotiator
-han2026 gui --agents file:examples/nollm.SimpleNeg
-han2026 gui --agents file:examples/nollm.BOANeg
-han2026 gui --agents file:examples/llm_adapter.BoulwareBasedLLMNegotiator
+# Test example agents using the file: prefix for local files
+han2026 gui --opponents file:examples/nollm_adapter.TemplateBasedAdapterNegotiator
+han2026 gui --opponents file:examples/nollm.SimpleNeg
+han2026 gui --opponents file:examples/nollm.BOANeg
+han2026 gui --opponents file:examples/llm_adapter.BoulwareBasedLLMNegotiator
+
+# Several agents: HANI2 draws one of them for each negotiation
+han2026 gui --opponents file:mynegotiator.MyNegotiator,file:examples/nollm.BOANeg
 ```
 
-> **Important:** Always use the `file:` prefix followed by the file path (without `.py` extension) and class name separated by a dot. For example:
-> - `file:mynegotiator.MyNegotiator` -- loads `MyNegotiator` class from `mynegotiator.py`
-> - `file:examples/nollm.SimpleNeg` -- loads `SimpleNeg` class from `examples/nollm.py`
-> - `file:awesome.AwesomeNegotiator` -- loads `AwesomeNegotiator` class from `awesome.py`
+> **Important:** Always use the `file:` prefix followed by the file path (without the `.py` extension) and the class name, separated by a dot. Paths are relative to the folder you run the command in, so run it from the template folder. For example:
+> - `file:mynegotiator.MyNegotiator` -- loads the `MyNegotiator` class from `mynegotiator.py`
+> - `file:examples/nollm.SimpleNeg` -- loads the `SimpleNeg` class from `examples/nollm.py`
+> - `file:awesome.AwesomeNegotiator` -- loads the `AwesomeNegotiator` class from `awesome.py`
+>
+> Use forward slashes (`/`) for subdirectories, even on Windows. See [Opponents](https://autoneg.github.io/hani2/guide/opponents/) for every kind of agent spec.
 
-#### Using HANI Directly
+#### Using HANI2 Directly
 
-You can also use HANI commands directly for more control:
+`han2026 gui` is a thin wrapper around the `hani2` command. You can run `hani2` yourself for more control (see the [command line reference](https://autoneg.github.io/hani2/getting-started/cli/)):
 
 ```bash
-# Guest mode - simple playground without authentication (recommended for testing)
-hani-guest --agents file:mynegotiator.MyNegotiator
+# What han2026 gui runs (from the template folder)
+hani2 --opponents file:mynegotiator.MyNegotiator --no-assistant --scenario-set HAN2026 --page play
 
-# Development mode - allows editing code while running
-hani --dev --agents file:mynegotiator.MyNegotiator
-
-# Test different example agents
-hani-guest --agents file:examples/nollm_adapter.TemplateBasedAdapterNegotiator
-hani-guest --agents file:examples/nollm.SimpleNeg
-hani-guest --agents file:examples/nollm.BOANeg
-
-# Multiple agent types (Linux/macOS)
-hani-guest --agents \
-  file:mynegotiator.MyNegotiator,\
+# Several opponents (Linux/macOS)
+hani2 --no-assistant --opponents \
+file:mynegotiator.MyNegotiator,\
 file:examples/nollm.BOANeg,\
 file:examples/nollm_adapter.TemplateBasedAdapterNegotiator
 
-# Multiple agent types (Windows CMD) - use ^ for line continuation
-# hani-guest --agents ^
-#   file:mynegotiator.MyNegotiator,^
-#   file:examples/nollm.BOANeg,^
-#   file:examples/nollm_adapter.TemplateBasedAdapterNegotiator
+# Several opponents (Windows CMD) - use ^ for line continuation
+# hani2 --no-assistant --opponents ^
+# file:mynegotiator.MyNegotiator,^
+# file:examples/nollm.BOANeg,^
+# file:examples/nollm_adapter.TemplateBasedAdapterNegotiator
+
+# Where HANI2 keeps its settings, scenarios and results
+hani2 info
 ```
 
-> **Tip:** The `file:` prefix tells HANI to load the agent from a local Python file in your project directory. Use forward slashes (`/`) for subdirectories, even on Windows.
+When `hani2` runs, it prints the addresses of its pages:
 
-#### GUI Features
+- `http://localhost:5006/play`: the playground, no login needed (what `han2026 gui` opens);
+- `http://localhost:5006/app`: the app with accounts (default users `user`/`userpass` and `admin`/`adminpass`; change them before others use the server, see [Authentication](https://autoneg.github.io/hani2/guide/authentication/));
+- `http://localhost:5006/admin`: the admin console (results, replays, scenarios, opponents, language models, …).
 
-The HANI interface provides:
-
-- **Interactive negotiation:** Make offers, accept/reject proposals, and send messages
-- **Real-time feedback:** See your agent's responses and reasoning
-- **Scenario selection:** Choose from available scenarios or create custom ones
-- **Utility visualization:** Track utilities and negotiation progress
-- **Message history:** Review the full conversation and offers exchanged
+Results of your negotiations are saved in the HANI2 home folder, so you can review them later in the admin console. See the [Quick start](https://autoneg.github.io/hani2/getting-started/quickstart/) for a tour.
 
 #### Tips for Testing
 
-1. **Start simple:** Test with straightforward scenarios like `Grocery` or `Trade` first
+1. **Start simple:** Try the `Grocery` and `Trade` scenarios first
 2. **Observe patterns:** Watch how your agent responds to different offer sequences
 3. **Test edge cases:** Try extreme offers, quick acceptance, or delayed responses
-4. **Check messages:** Ensure your agent's text is appropriate and persuasive
-5. **Verify decisions:** Confirm your agent makes rational acceptance/rejection decisions
+4. **Check messages:** Make sure your agent's text is appropriate and persuasive
+5. **Verify decisions:** Confirm your agent makes rational acceptance and rejection decisions
 
-For more information about HANI, visit the [HANI repository](https://github.com/autoneg/hani).
+For more information about HANI2, see its [documentation](https://autoneg.github.io/hani2/) and [repository](https://github.com/autoneg/hani2).
 
 ### Viewing Development and Submission Info
 
@@ -996,54 +994,47 @@ You can submit your agent as many times as you want until the competition deadli
 
 ## 9. Troubleshooting
 
-### HANI GUI Issues
+### HANI2 GUI Issues
 
-**If the `hani-guest` or `hani` commands are not found:**
+**If `han2026 gui` says it could not start HANI2, or the `hani2` command is not found:**
 
 ```bash
-# Install HANI from git repository
-uv pip install 'hani @ git+https://github.com/autoneg/hani.git@main'
+# Reinstall the template's dependencies (includes hani2)
+uv sync
 
-# Or with pip
-pip install 'hani @ git+https://github.com/autoneg/hani.git@main'
+# Or install HANI2 on its own
+uv pip install hani2      # or: pip install hani2
 
-# Verify installation
-pip show hani
+# Development version
+uv pip install 'hani2 @ git+https://github.com/autoneg/hani2.git@main'
+
+# Verify the installation
+hani2 --version
 ```
 
 **If you get errors when running `han2026 gui`:**
 
-Try running HANI directly to see more detailed error messages:
+Run HANI2 directly from the template folder to see the full error:
 
 ```bash
-# Using guest mode (recommended)
-hani-guest --agents mynegotiator.MyNegotiator
-
-# Or using dev mode
-hani --dev --agents mynegotiator.MyNegotiator
+hani2 --opponents file:mynegotiator.MyNegotiator --no-assistant --page play
 ```
 
 **Common issues:**
 
-1. **"Cannot choose from an empty sequence" error:**
+1. **Port already in use:**
 
-   - This occurs when HANI's image assets are missing
-   - **Workaround:** Use `han2026 gui --use-dev` or run `hani --dev` directly
-   - **Fix:** Reinstall HANI:
-     ```bash
-     uv pip install --force-reinstall \
-       'hani @ git+https://github.com/autoneg/hani.git@main'
-     ```
-   - **Alternative:** Clone the HANI repository and install from source
+   - Another HANI2 server (or another program) is using port 5006
+   - Stop it with `Ctrl+C`, or use another port: `han2026 gui --port 5010`
 
-2. **Port already in use:**
+2. **Browser doesn't open:**
 
-   - Another instance of HANI might be running
-   - Close it or use `Ctrl+C` to stop the server
+   - Open `http://localhost:5006/play` yourself (use the port you chose)
 
-3. **Browser doesn't open:**
+3. **Your agent never answers, or the negotiation stops with an error:**
 
-   - Manually navigate to `http://localhost:5008`
+   - LLM agents need a language model. HANI2 uses the model in its own settings (`qwen3:4b-instruct` on the local Ollama server by default): run `ollama pull qwen3:4b-instruct`, or change the model in the admin console under **Language model** (see [Language models](https://autoneg.github.io/hani2/guide/llms/))
+   - Try a non-LLM example first: `han2026 gui --opponents file:examples/nollm.BOANeg`
 
 4. **Agent import errors:**
 

@@ -7,12 +7,12 @@ requires-python = ">=3.14"
 dependencies = [
     "negmas>=0.17.0",
     "negmas-llm>=0.4.2",
-    "hani>=0.3.0",
+    "hani2>=0.2.0",
     "typer>=0.15.0",
     # For unstable development versions, comment out the above and use:
     # "negmas @ git+https://github.com/yasserfarouk/negmas.git@main",
     # "negmas-llm @ git+https://github.com/autoneg/negmas-llm.git@main",
-    # "hani @ git+https://github.com/autoneg/hani.git@main",
+    # "hani2 @ git+https://github.com/autoneg/hani2.git@main",
 ]
 
 [tool.uv]
