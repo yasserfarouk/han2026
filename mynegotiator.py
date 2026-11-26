@@ -98,8 +98,8 @@ class MyNegotiator(OllamaNegotiator):
         """Initialize the MyNegotiator with Ollama.
 
         Args:
-            model: The Ollama model to use (default: "llama3.1:8b").
-                Common options: "llama3.1:8b", "llama3.2", "mistral", "qwen2.5:7b"
+            model: The Ollama model to use (default: "qwen3:4b-instruct").
+                Common options: "qwen3:4b-instruct", "llama3.1:8b", "mistral", "qwen2.5:7b"
             temperature: Sampling temperature for the LLM (default: 0.7).
                 Higher values (e.g., 1.0) make output more random, lower values (e.g., 0.3) make it more deterministic.
             max_tokens: Maximum tokens in the LLM response (default: 1024).
@@ -126,10 +126,15 @@ class MyNegotiator(OllamaNegotiator):
             max_tokens=max_tokens,
             use_structured_output=use_structured_output,
             llm_kwargs=llm_kwargs,
-            system_prompt=SYSTEM_PROMPT,
-            preferences_prompt=PREFERENCES_PROMPT,
-            preferences_changed_prompt=PREFERENCES_CHANGED_PROMPT,
-            negotiation_start_prompt=NEGOTIATION_START_PROMPT,
-            round_prompt=ROUND_PROMPT,
+            # the prompts defined above, unless the caller passes its own
+            system_prompt=kwargs.pop("system_prompt", SYSTEM_PROMPT),
+            preferences_prompt=kwargs.pop("preferences_prompt", PREFERENCES_PROMPT),
+            preferences_changed_prompt=kwargs.pop(
+                "preferences_changed_prompt", PREFERENCES_CHANGED_PROMPT
+            ),
+            negotiation_start_prompt=kwargs.pop(
+                "negotiation_start_prompt", NEGOTIATION_START_PROMPT
+            ),
+            round_prompt=kwargs.pop("round_prompt", ROUND_PROMPT),
             **kwargs,
         )

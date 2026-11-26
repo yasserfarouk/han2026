@@ -1,4 +1,4 @@
-"""Tests for the ANL2026 CLI application."""
+"""Tests for the HAN 2026 CLI application."""
 
 from typer.testing import CliRunner
 
@@ -38,11 +38,11 @@ class TestLoadScenarios:
         assert len(scenarios) > 0
 
     def test_loads_specific_scenario_by_name(self):
-        scenarios = load_scenarios(["Camera"])
+        scenarios = load_scenarios(["Trade"])
         assert len(scenarios) == 1
 
     def test_loads_multiple_scenarios_by_name(self):
-        scenarios = load_scenarios(["Camera", "Car"])
+        scenarios = load_scenarios(["Trade", "Island"])
         assert len(scenarios) == 2
 
     def test_loads_all_scenarios_with_all_keyword(self):
@@ -57,7 +57,7 @@ class TestLoadScenarios:
 
 
 class TestRunCommand:
-    """Tests for the 'run' command."""
+    """Tests for the 'run' command (non-LLM agents, so they run offline)."""
 
     def test_run_help(self):
         result = runner.invoke(app, ["run", "--help"])
@@ -65,14 +65,18 @@ class TestRunCommand:
         assert "Run a single negotiation" in result.stdout
 
     def test_run_with_scenario(self):
-        result = runner.invoke(app, ["run", "--scenario", "Camera", "--no-plot"])
+        result = runner.invoke(
+            app, ["run", "--scenario", "Trade", "--agent", "examples.nollm.BOANeg", "--steps", "20", "--no-plot", "--no-trace-browser"]
+        )
         assert result.exit_code == 0
         assert "Agreement:" in result.stdout
 
     def test_run_with_generate_scenarios(self):
-        result = runner.invoke(app, ["run", "--generate-scenario", "--no-plot"])
+        result = runner.invoke(
+            app, ["run", "--generate-scenario", "--agent", "examples.nollm.BOANeg", "--steps", "20", "--no-plot", "--no-trace-browser"]
+        )
         assert result.exit_code == 0
-        assert "Using randomly generated scenario" in result.stdout
+        assert "Generated " in result.stdout and " scenario" in result.stdout
         assert "Agreement:" in result.stdout
 
     def test_run_with_opponent(self):
@@ -81,10 +85,15 @@ class TestRunCommand:
             [
                 "run",
                 "--scenario",
-                "Camera",
+                "Trade",
                 "--opponent",
                 "negmas.sao.BoulwareTBNegotiator",
+                "--agent",
+                "examples.nollm.BOANeg",
+                "--steps",
+                "20",
                 "--no-plot",
+                "--no-trace-browser",
             ],
         )
         assert result.exit_code == 0
@@ -92,7 +101,7 @@ class TestRunCommand:
 
     def test_run_with_verbose(self):
         result = runner.invoke(
-            app, ["run", "--scenario", "Camera", "--verbose", "--no-plot"]
+            app, ["run", "--scenario", "Trade", "--verbose", "--agent", "examples.nollm.BOANeg", "--steps", "20", "--no-plot", "--no-trace-browser"]
         )
         assert result.exit_code == 0
 
@@ -111,11 +120,11 @@ class TestTournamentCommand:
             [
                 "tournament",
                 "--scenario",
-                "Camera",
+                "Trade",
                 "--competitor",
                 "negmas.sao.BoulwareTBNegotiator",
                 "--competitor",
-                "mynegotiator.MyNegotiator",
+                "examples.nollm.BOANeg",
             ],
         )
         assert result.exit_code == 0
@@ -131,11 +140,11 @@ class TestTournamentCommand:
                 "--competitor",
                 "negmas.sao.BoulwareTBNegotiator",
                 "--competitor",
-                "mynegotiator.MyNegotiator",
+                "examples.nollm.BOANeg",
             ],
         )
         assert result.exit_code == 0
-        assert "Generated 2 random scenarios" in result.stdout
+        assert "Generated 2 scenarios" in result.stdout
         assert "Tournament Results" in result.stdout
 
     def test_tournament_combines_scenarios_and_generated(self):
@@ -144,16 +153,16 @@ class TestTournamentCommand:
             [
                 "tournament",
                 "--scenario",
-                "Camera",
+                "Trade",
                 "--generate-scenarios",
                 "1",
                 "--competitor",
                 "negmas.sao.BoulwareTBNegotiator",
                 "--competitor",
-                "mynegotiator.MyNegotiator",
+                "examples.nollm.BOANeg",
             ],
         )
         assert result.exit_code == 0
-        assert "Generated 1 random scenarios" in result.stdout
+        assert "Generated 1 scenarios" in result.stdout
         assert "Running tournament with 2 scenarios" in result.stdout
         assert "Tournament Results" in result.stdout
