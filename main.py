@@ -580,10 +580,7 @@ def gui(
         print(
             "[yellow]Docs: https://autoneg.github.io/hani2/getting-started/cli/[/yellow]"
         )
-        raise typer.Exit(1)
-    except FileNotFoundError:
-        print("[red]Error: could not start HANI2.[/red]")
-        print("\n[yellow]Installation:[/yellow]")
+        print("\n[yellow]If hani2 is missing ('No module named hani2'), install it:[/yellow]")
         print("  [green]uv sync[/green]  (installs hani2 with the template)")
         print("  or [green]uv pip install hani2[/green] / [green]pip install hani2[/green]")
         print(
@@ -1077,7 +1074,7 @@ def setup_ollama():
             )
     except subprocess.CalledProcessError:
         console.print(
-            "[yellow]Could not verify model installation. Check the troubleshooting section in the tutorial: https://anac.cs.brown.edu/files/han/y2026/template2026.pdf[/yellow]"
+            "[yellow]Could not verify model installation. Check the troubleshooting section in the tutorial: https://anac.cs.brown.edu/files/han/hani2/template.pdf[/yellow]"
         )
 
 
