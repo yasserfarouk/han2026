@@ -1,8 +1,12 @@
 """Tests for the HAN 2026 CLI application."""
 
+import pytest
+from negmas import make_issue
+from negmas.preferences import MappingUtilityFunction
+from negmas.sao import AspirationNegotiator, SAOMechanism
 from typer.testing import CliRunner
 
-from main import app, generate_random_scenarios, load_scenarios
+from main import app, calc_scores, generate_random_scenarios, load_scenarios
 
 runner = CliRunner()
 
@@ -28,6 +32,40 @@ class TestGenerateRandomScenarios:
         scenarios = generate_random_scenarios(n_scenarios=10)
         issue_counts = [len(s.outcome_space.issues) for s in scenarios]
         assert all(1 <= c <= 4 for c in issue_counts)
+
+
+class TestCalcScores:
+    """The HAN 2026 score is the normalized advantage and nothing else."""
+
+    def _run(self, *types):
+        issues = [make_issue(["a", "b"], "x")]
+        m = SAOMechanism(issues=issues, n_steps=10)
+        for t in types:
+            m.add(
+                t(),
+                ufun=MappingUtilityFunction(
+                    {("a",): 0.7, ("b",): 0.1}, issues=issues, reserved_value=0.2
+                ),
+            )
+        return m
+
+    def test_agreement_gives_normalized_advantage(self):
+        class A(AspirationNegotiator): ...
+
+        class B(AspirationNegotiator): ...
+
+        m = self._run(A, B)
+        m._current_state.agreement = ("a",)
+        assert calc_scores(m)["A"] == dict(
+            Advantage=pytest.approx(1.0), Score=pytest.approx(1.0)
+        )
+        m._current_state.agreement = ("b",)
+        assert calc_scores(m)["B"]["Score"] == pytest.approx(-0.2)
+
+    def test_no_agreement_gives_zero(self):
+        m = self._run(AspirationNegotiator, AspirationNegotiator)
+        assert m.agreement is None
+        assert all(_["Score"] == 0.0 for _ in calc_scores(m).values())
 
 
 class TestLoadScenarios:

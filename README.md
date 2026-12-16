@@ -627,9 +627,8 @@ han2026 run
 
 This will run your agent against a random opponent on a random scenario and report:
 
-- **Advantage:** utility - reserved-value
-- **Deception:** How well you confuse your opponent's model of you
-- **Score:** The final HAN 2026 score
+- **Advantage:** (utility - reserved-value) / (max-utility - reserved-value), or zero without an agreement
+- **Score:** The HAN 2026 score of this negotiation, which is the advantage
 
 #### Run command options
 

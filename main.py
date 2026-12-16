@@ -10,7 +10,6 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from negmas.helpers import get_class, instantiate
 from negmas.inout import Scenario, unique_name
-from negmas.preferences import compare_ufuns
 from negmas.preferences.generators import generate_multi_issue_ufuns
 from negmas.sao import SAOMechanism
 from negmas.tournaments.neg.simple import cartesian_tournament
@@ -77,50 +76,21 @@ def progress_callback(message: str, i: int, n: int, conf: dict | None = None) ->
 
 
 def calc_scores(m: SAOMechanism) -> dict[str, dict[str, float]]:
-    """Compute scores for the given agreement according the ANL 2026 rules."""
+    """Compute scores for the given agreement according to the HAN 2026 rules.
 
-    # extract the agreement
-    agreement = m.agreement
-
-    # extract negotiator names
-    negotiators = [_.__class__.__name__ for _ in m.negotiators]
-
-    # find advantages (utility above reserved value)
-    advantages = [
-        float(_.ufun(agreement)) - float(_.ufun.reserved_value) if _.ufun else 0.0
-        for _ in m.negotiators
-    ]
-
-    # calculate modeling accuracies
-    ufuns = [_.ufun for _ in m.negotiators]
-    models = [_.opponent_ufun for _ in m.negotiators]
-    models.reverse()
-    accuracies = [
-        (1 + compare_ufuns(u, m, method="kendall")) / 2 for u, m in zip(ufuns, models)
-    ]
-
-    # normalize accuracies so that we divide one point among all negotiators with
-    # negotiators with higher accuracy getting higher part of this point.
-    accsum = sum(accuracies)
-    if accsum > 0:
-        accuracies = [_ / accsum for _ in accuracies]
-    else:
-        accuracies = [0] * len(negotiators)
-    # we need to reverse to model deception (higher accuracy for opponent means lower deception score)
-    accuracies.reverse()
-    # return final scores. You can improve your score in one of three ways:
-    # 1. Increase your advantage (negotiating a better deal for yourself)
-    # 2. Increase your modeling accuracy (better opponent modeling)
-    # 3. Decrease your opponent's accuracy (confuse their opponent modeling)
-    return dict(
-        zip(
-            negotiators,
-            (
-                dict(Advavntage=adv, Deception=acc, Score=adv + acc)
-                for adv, acc in zip(advantages, accuracies)
-            ),
-        )
-    )
+    The score of a negotiation is the advantage: (u(o) - r) / (max(u) - r), which is
+    zero if there is no agreement.
+    """
+    scores = {}
+    for neg in m.negotiators:
+        advantage = 0.0
+        if neg.ufun and m.agreement is not None:
+            reserved = float(neg.ufun.reserved_value)
+            max_gain = float(neg.ufun.max()) - reserved
+            if max_gain != 0:
+                advantage = (float(neg.ufun(m.agreement)) - reserved) / max_gain
+        scores[neg.__class__.__name__] = dict(Advantage=advantage, Score=advantage)
+    return scores
 
 
 @app.command()
